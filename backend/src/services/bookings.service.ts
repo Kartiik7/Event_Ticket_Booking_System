@@ -88,3 +88,59 @@ export async function listUserBookings(userId: string) {
     },
   });
 }
+
+export async function cancelBooking(userId: string, bookingId: string) {
+  return prisma.$transaction(async (transaction) => {
+    const booking = await transaction.booking.findUnique({
+      where: { id: bookingId },
+      include: { event: true },
+    });
+
+    if (!booking) {
+      throw new AppError(404, "NOT_FOUND", "Booking not found");
+    }
+
+    if (booking.userId !== userId) {
+      throw new AppError(
+        403,
+        "NOT_BOOKING_OWNER",
+        "You can only cancel your own booking",
+      );
+    }
+
+    if (booking.event.dateTime <= new Date()) {
+      throw new AppError(409, "EVENT_STARTED", "Event has already started");
+    }
+
+    if (booking.status === "CANCELLED") {
+      throw new AppError(
+        409,
+        "ALREADY_CANCELLED",
+        "Booking is already cancelled",
+      );
+    }
+
+    const cancelledBooking = await transaction.booking.update({
+      where: { id: bookingId },
+      data: { status: "CANCELLED" },
+      include: {
+        event: {
+          select: {
+            id: true,
+            code: true,
+            name: true,
+            venue: true,
+            dateTime: true,
+          },
+        },
+      },
+    });
+
+    await transaction.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
+
+    return cancelledBooking;
+  });
+}
