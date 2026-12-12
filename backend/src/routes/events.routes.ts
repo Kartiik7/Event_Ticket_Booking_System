@@ -1,7 +1,12 @@
 import { Router, type Request } from "express";
+import { AppError } from "../errors";
 import { authenticate } from "../middleware/authenticate";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { createValidationError, validate } from "../middleware/validate";
+import {
+  createBookingSchema,
+  type CreateBookingInput,
+} from "../schemas/bookings.schema";
 import {
   addSeatsSchema,
   createEventSchema,
@@ -19,6 +24,7 @@ import {
   searchEvents,
   updateEvent,
 } from "../services/events.service";
+import { createBooking } from "../services/bookings.service";
 
 const eventsRoutes = Router();
 
@@ -40,6 +46,27 @@ eventsRoutes.get("/", authenticate, async (_request, response) => {
 
   response.status(200).json({ events });
 });
+
+eventsRoutes.post(
+  "/:id/book",
+  authenticate,
+  validate(createBookingSchema),
+  async (
+    request: Request<{ id: string }, unknown, CreateBookingInput>,
+    response,
+    next,
+  ) => {
+    const userId = request.user?.id;
+    if (!userId) {
+      next(new AppError(401, "UNAUTHORIZED", "Authentication required"));
+      return;
+    }
+
+    const booking = await createBooking(userId, request.params.id, request.body);
+
+    response.status(201).json({ booking });
+  },
+);
 
 eventsRoutes.post(
   "/:id/add-seats",
