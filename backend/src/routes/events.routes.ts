@@ -62,7 +62,11 @@ eventsRoutes.post(
       return;
     }
 
-    const booking = await createBooking(userId, request.params.id, request.body);
+    const booking = await createBooking(
+      userId,
+      request.params.id,
+      request.body,
+    );
 
     response.status(201).json({ booking });
   },

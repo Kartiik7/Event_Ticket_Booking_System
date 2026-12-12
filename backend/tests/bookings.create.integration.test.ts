@@ -20,11 +20,9 @@ afterAll(async () => {
 
 async function createUserToken() {
   const user = await createUser();
-  const token = jwt.sign(
-    { sub: user.id, role: user.role },
-    config.jwtSecret,
-    { expiresIn: "24h" },
-  );
+  const token = jwt.sign({ sub: user.id, role: user.role }, config.jwtSecret, {
+    expiresIn: "24h",
+  });
 
   return { user, token };
 }
@@ -121,23 +119,24 @@ describe("POST /api/events/:id/book", () => {
     { scenario: "string", body: { tickets: "2" } },
     { scenario: "null", body: { tickets: null } },
     { scenario: "missing", body: {} },
-  ])("rejects a $scenario ticket count without changing seats", async ({
-    body,
-  }) => {
-    const { token } = await createUserToken();
-    const event = await createEvent({ seatsAvailable: 10 });
+  ])(
+    "rejects a $scenario ticket count without changing seats",
+    async ({ body }) => {
+      const { token } = await createUserToken();
+      const event = await createEvent({ seatsAvailable: 10 });
 
-    const response = await request(createApp())
-      .post(`${eventsUrl}/${event.id}/book`)
-      .set("Authorization", `Bearer ${token}`)
-      .send(body);
+      const response = await request(createApp())
+        .post(`${eventsUrl}/${event.id}/book`)
+        .set("Authorization", `Bearer ${token}`)
+        .send(body);
 
-    expect(response.status).toBe(400);
-    expect(response.body.error.code).toBe("VALIDATION_ERROR");
-    await expect(
-      prisma.event.findUnique({ where: { id: event.id } }),
-    ).resolves.toMatchObject({ seatsAvailable: 10 });
-  });
+      expect(response.status).toBe(400);
+      expect(response.body.error.code).toBe("VALIDATION_ERROR");
+      await expect(
+        prisma.event.findUnique({ where: { id: event.id } }),
+      ).resolves.toMatchObject({ seatsAvailable: 10 });
+    },
+  );
 
   it("rejects booking an event that has already started", async () => {
     const { token } = await createUserToken();
