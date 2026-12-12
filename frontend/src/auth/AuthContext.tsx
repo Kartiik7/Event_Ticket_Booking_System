@@ -81,14 +81,26 @@ export function AuthProvider({ children }: PropsWithChildren) {
     [apiRequest],
   )
 
+  const register = useCallback(
+    async (name: string, email: string, password: string) => {
+      await apiRequest<{ user: AuthSession['user'] }>('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, email, password }),
+      })
+    },
+    [apiRequest],
+  )
+
   const value = useMemo(
     () => ({
       user: session?.user ?? null,
       token: session?.token ?? null,
       login,
+      register,
       logout,
     }),
-    [login, logout, session],
+    [login, logout, register, session],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
