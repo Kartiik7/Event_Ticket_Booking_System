@@ -1,5 +1,10 @@
 interface ConfirmDialogProps {
-  eventName: string
+  title: string
+  message: string
+  confirmLabel: string
+  cancelLabel: string
+  pendingLabel: string
+  isDangerous?: boolean
   errorMessage: string
   isSubmitting: boolean
   onClose: () => void
@@ -7,30 +12,36 @@ interface ConfirmDialogProps {
 }
 
 export function ConfirmDialog({
-  eventName,
+  title,
+  message,
+  confirmLabel,
+  cancelLabel,
+  pendingLabel,
+  isDangerous = true,
   errorMessage,
   isSubmitting,
   onClose,
   onConfirm,
 }: ConfirmDialogProps) {
+  const confirmClassName = isDangerous
+    ? 'bg-red-600 hover:bg-red-700 focus:ring-red-500'
+    : 'bg-indigo-600 hover:bg-indigo-700 focus:ring-indigo-500'
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4">
       <section
-        aria-labelledby="cancel-dialog-title"
+        aria-labelledby="confirm-dialog-title"
         aria-modal="true"
         className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
         role="dialog"
       >
         <h2
           className="text-xl font-bold text-slate-900"
-          id="cancel-dialog-title"
+          id="confirm-dialog-title"
         >
-          Confirm cancellation
+          {title}
         </h2>
-        <p className="mt-3 text-sm text-slate-600">
-          Cancel your booking for <span className="font-semibold">{eventName}</span>?
-          The tickets will be returned to the event.
-        </p>
+        <p className="mt-3 text-sm text-slate-600">{message}</p>
 
         {errorMessage && (
           <p
@@ -48,15 +59,15 @@ export function ConfirmDialog({
             onClick={onClose}
             type="button"
           >
-            Keep booking
+            {cancelLabel}
           </button>
           <button
-            className="rounded-lg bg-red-600 px-4 py-2.5 font-semibold text-white hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-red-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className={`rounded-lg px-4 py-2.5 font-semibold text-white focus:outline-none focus:ring-2 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 ${confirmClassName}`}
             disabled={isSubmitting}
             onClick={onConfirm}
             type="button"
           >
-            {isSubmitting ? 'Cancelling...' : 'Confirm cancellation'}
+            {isSubmitting ? pendingLabel : confirmLabel}
           </button>
         </div>
       </section>

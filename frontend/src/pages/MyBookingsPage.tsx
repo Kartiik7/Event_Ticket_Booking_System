@@ -142,11 +142,16 @@ export function MyBookingsPage() {
 
       {bookingToCancel && (
         <ConfirmDialog
+          cancelLabel="Keep booking"
+          confirmLabel="Confirm cancellation"
           errorMessage={cancelError}
-          eventName={bookingToCancel.event.name}
+          isDangerous
           isSubmitting={isCancelling}
+          message={`Cancel your booking for ${bookingToCancel.event.name}? The tickets will be returned to the event.`}
           onClose={closeDialog}
           onConfirm={confirmCancellation}
+          pendingLabel="Cancelling..."
+          title="Confirm cancellation"
         />
       )}
     </main>

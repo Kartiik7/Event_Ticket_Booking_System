@@ -3,18 +3,11 @@ import { AdminRoute } from './auth/AdminRoute'
 import { AuthProvider } from './auth/AuthContext'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { Navbar } from './components/Navbar'
+import { AdminPage } from './pages/AdminPage'
 import { EventsPage } from './pages/EventsPage'
 import { LoginPage } from './pages/LoginPage'
 import { MyBookingsPage } from './pages/MyBookingsPage'
 import { RegisterPage } from './pages/RegisterPage'
-
-function PlaceholderPage({ title }: { title: string }) {
-  return (
-    <main>
-      <h1>{title} placeholder</h1>
-    </main>
-  )
-}
 
 function App() {
   return (
@@ -45,7 +38,7 @@ function App() {
             path="/admin"
             element={
               <AdminRoute>
-                <PlaceholderPage title="Admin" />
+                <AdminPage />
               </AdminRoute>
             }
           />
