@@ -25,9 +25,12 @@ export function EventsPage() {
     name: '',
     venue: '',
   })
-  const [events, setEvents] = useState<EventListItem[]>([])
-  const [isLoading, setIsLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState('')
+  const [requestResult, setRequestResult] = useState<{
+    path: string
+    retryCount: number
+    events: EventListItem[]
+    errorMessage: string
+  }>({ path: '', retryCount: -1, events: [], errorMessage: '' })
   const [retryCount, setRetryCount] = useState(0)
 
   const request = useMemo(
@@ -53,45 +56,51 @@ export function EventsPage() {
     return () => window.clearTimeout(timeout)
   }, [filters.name, filters.venue])
 
-  const requestPath = useMemo(() => {
-    const params = new URLSearchParams()
-    if (debouncedText.name) params.set('name', debouncedText.name)
-    if (debouncedText.venue) params.set('venue', debouncedText.venue)
-    if (filters.category) params.set('category', filters.category)
-    if (filters.from) params.set('from', filters.from)
-    if (filters.to) params.set('to', filters.to)
+  const params = new URLSearchParams()
+  if (debouncedText.name) params.set('name', debouncedText.name)
+  if (debouncedText.venue) params.set('venue', debouncedText.venue)
+  if (filters.category) params.set('category', filters.category)
+  if (filters.from) params.set('from', filters.from)
+  if (filters.to) params.set('to', filters.to)
 
-    for (const field of ['minPrice', 'maxPrice'] as const) {
-      const value = filters[field]
-      if (!value) continue
+  for (const field of ['minPrice', 'maxPrice'] as const) {
+    const value = filters[field].trim()
+    if (!value) continue
 
-      const price = Number(value)
-      if (Number.isFinite(price) && price >= 0) {
-        params.set(field, String(Math.round(price * 100)))
-      }
+    const price = Number(value)
+    if (Number.isFinite(price) && price >= 0) {
+      params.set(field, String(Math.round(price * 100)))
     }
+  }
 
-    const query = params.toString()
-    return query ? `/api/events/search?${query}` : '/api/events'
-  }, [debouncedText, filters])
+  const query = params.toString()
+  const requestPath = query ? `/api/events/search?${query}` : '/api/events'
+  const hasCurrentResult =
+    requestResult.path === requestPath && requestResult.retryCount === retryCount
 
   useEffect(() => {
     const controller = new AbortController()
-    setIsLoading(true)
-    setErrorMessage('')
 
     request<{ events: EventListItem[] }>(requestPath, {
       signal: controller.signal,
     })
-      .then((result) => setEvents(result.events))
+      .then((result) =>
+        setRequestResult({
+          path: requestPath,
+          retryCount,
+          events: result.events,
+          errorMessage: '',
+        }),
+      )
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
-        setErrorMessage(
-          error instanceof Error ? error.message : 'Unable to load events.',
-        )
-      })
-      .finally(() => {
-        if (!controller.signal.aborted) setIsLoading(false)
+        setRequestResult({
+          path: requestPath,
+          retryCount,
+          events: [],
+          errorMessage:
+            error instanceof Error ? error.message : 'Unable to load events.',
+        })
       })
 
     return () => controller.abort()
@@ -106,9 +115,12 @@ export function EventsPage() {
 
   function clearFilters() {
     setFilters({ ...emptyFilters })
+    setDebouncedText({ name: '', venue: '' })
   }
 
-  const hasActiveFilters = Object.values(filters).some((value) => value !== '')
+  const hasActiveFilters = Object.values(filters).some(
+    (value) => value.trim() !== '',
+  )
 
   return (
     <main className="mx-auto w-full max-w-6xl px-4 py-8 sm:py-10">
@@ -128,14 +140,14 @@ export function EventsPage() {
         onFilterChange={handleFilterChange}
       />
 
-      {isLoading ? (
+      {!hasCurrentResult ? (
         <p className="py-8 text-center text-slate-600" role="status">
           Loading events...
         </p>
-      ) : errorMessage ? (
+      ) : requestResult.errorMessage ? (
         <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-center">
           <p className="text-sm text-red-800" role="alert">
-            {errorMessage}
+            {requestResult.errorMessage}
           </p>
           <button
             className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
@@ -145,7 +157,7 @@ export function EventsPage() {
             Retry
           </button>
         </div>
-      ) : events.length === 0 ? (
+      ) : requestResult.events.length === 0 ? (
         <p className="rounded-xl border border-dashed border-slate-300 px-4 py-12 text-center text-slate-600">
           No events found.
         </p>
@@ -154,7 +166,7 @@ export function EventsPage() {
           aria-label="Events"
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
-          {events.map((event) => (
+          {requestResult.events.map((event) => (
             <EventCard event={event} key={event.id} />
           ))}
         </section>
