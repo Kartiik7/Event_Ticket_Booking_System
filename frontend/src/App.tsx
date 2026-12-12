@@ -3,6 +3,7 @@ import { AdminRoute } from './auth/AdminRoute'
 import { AuthProvider } from './auth/AuthContext'
 import { ProtectedRoute } from './auth/ProtectedRoute'
 import { Navbar } from './components/Navbar'
+import { EventsPage } from './pages/EventsPage'
 import { LoginPage } from './pages/LoginPage'
 import { RegisterPage } from './pages/RegisterPage'
 
@@ -27,7 +28,7 @@ function App() {
             path="/events"
             element={
               <ProtectedRoute>
-                <PlaceholderPage title="Events" />
+                <EventsPage />
               </ProtectedRoute>
             }
           />
