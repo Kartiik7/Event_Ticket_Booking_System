@@ -40,6 +40,22 @@ describe("database constraints", () => {
     );
   });
 
+  it.each([0, -1])(
+    "rejects a booking with tickets = %i",
+    async (tickets) => {
+      const user = await createUser();
+      const event = await createEvent();
+
+      await expect(
+        createBooking({
+          userId: user.id,
+          eventId: event.id,
+          tickets,
+        }),
+      ).rejects.toThrow("bookings_tickets_check");
+    },
+  );
+
   it("rejects a booking with a non-existent user", async () => {
     const event = await createEvent();
 
