@@ -9,6 +9,16 @@ import { createUser } from "./helpers/factories";
 
 const createEventUrl = "/api/events";
 
+type EventRequest = {
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  priceCents: number;
+  seatsAvailable: number;
+};
+
 beforeEach(async () => {
   await resetDb();
 });
@@ -25,7 +35,7 @@ async function createToken(role: "USER" | "ADMIN"): Promise<string> {
   });
 }
 
-function validEvent(overrides: Record<string, unknown> = {}) {
+function validEvent(overrides: Partial<EventRequest> = {}): EventRequest {
   return {
     code: "  rock-2026  ",
     name: "Rock Concert",
@@ -59,7 +69,7 @@ describe("POST /api/events", () => {
     });
     expect(response.body.event.id).toEqual(expect.any(String));
     expect(response.body.event.dateTime).toBe(
-      new Date(event.dateTime as string).toISOString(),
+      new Date(event.dateTime).toISOString(),
     );
     await expect(
       prisma.event.findUnique({ where: { code: "ROCK-2026" } }),
