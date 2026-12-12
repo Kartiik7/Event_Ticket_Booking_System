@@ -49,7 +49,7 @@ describe('event booking', () => {
       ...event,
       id: 'event-started',
       name: 'Started Event',
-      dateTime: '2026-12-12T08:59:00.000Z',
+      dateTime: '2020-12-12T08:59:00.000Z',
       seatsAvailable: 3,
     }
     respondWithEvents([
