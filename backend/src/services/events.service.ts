@@ -23,6 +23,10 @@ function eventHasBookingsError(): AppError {
   );
 }
 
+function eventNotFoundError(): AppError {
+  return new AppError(404, "NOT_FOUND", "Event not found");
+}
+
 export async function listUpcomingEvents() {
   return prisma.event.findMany({
     where: { dateTime: { gt: new Date() } },
@@ -94,7 +98,7 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2025"
     ) {
-      throw new AppError(404, "NOT_FOUND", "Event not found");
+      throw eventNotFoundError();
     }
 
     if (
@@ -114,7 +118,7 @@ export async function deleteEvent(id: string): Promise<void> {
     select: { id: true },
   });
   if (!event) {
-    throw new AppError(404, "NOT_FOUND", "Event not found");
+    throw eventNotFoundError();
   }
 
   const booking = await prisma.booking.findFirst({
