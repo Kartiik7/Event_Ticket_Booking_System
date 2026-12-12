@@ -4,6 +4,7 @@ import { AppError } from "../errors";
 import type {
   CreateEventInput,
   SearchEventsInput,
+  UpdateEventInput,
 } from "../schemas/events.schema";
 
 export async function listUpcomingEvents() {
@@ -55,6 +56,35 @@ export async function createEvent(input: CreateEventInput) {
   try {
     return await prisma.event.create({ data: input });
   } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      throw new AppError(
+        409,
+        "DUPLICATE_EVENT_CODE",
+        "Event code is already in use",
+      );
+    }
+
+    throw error;
+  }
+}
+
+export async function updateEvent(id: string, input: UpdateEventInput) {
+  try {
+    return await prisma.event.update({
+      where: { id },
+      data: input,
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw new AppError(404, "NOT_FOUND", "Event not found");
+    }
+
     if (
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"

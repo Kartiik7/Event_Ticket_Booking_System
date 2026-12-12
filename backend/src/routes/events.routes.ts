@@ -6,11 +6,14 @@ import {
   createEventSchema,
   type CreateEventInput,
   searchEventsSchema,
+  type UpdateEventInput,
+  updateEventSchema,
 } from "../schemas/events.schema";
 import {
   createEvent,
   listUpcomingEvents,
   searchEvents,
+  updateEvent,
 } from "../services/events.service";
 
 const eventsRoutes = Router();
@@ -33,6 +36,21 @@ eventsRoutes.get("/", authenticate, async (_request, response) => {
 
   response.status(200).json({ events });
 });
+
+eventsRoutes.put(
+  "/:id",
+  authenticate,
+  requireAdmin,
+  validate(updateEventSchema),
+  async (
+    request: Request<{ id: string }, unknown, UpdateEventInput>,
+    response,
+  ) => {
+    const event = await updateEvent(request.params.id, request.body);
+
+    response.status(200).json({ event });
+  },
+);
 
 eventsRoutes.post(
   "/",

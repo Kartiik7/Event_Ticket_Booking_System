@@ -21,6 +21,13 @@ export const createEventSchema = z.object({
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 
+export const updateEventSchema = createEventSchema
+  .omit({ seatsAvailable: true })
+  .partial()
+  .strict();
+
+export type UpdateEventInput = z.infer<typeof updateEventSchema>;
+
 export const searchEventsSchema = z
   .object({
     name: z.string().optional(),
