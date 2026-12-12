@@ -36,7 +36,7 @@ const event = {
   name: 'Product Summit',
   venue: 'City Convention Center',
   category: 'conference',
-  dateTime: '2030-06-15T12:30:00.000Z',
+  dateTime: '2030-06-15T12:30:45.000Z',
   priceCents: 4999,
   seatsAvailable: 25,
 }
@@ -71,6 +71,13 @@ async function fillCreateEventForm(user: ReturnType<typeof userEvent.setup>) {
   )
   await user.type(screen.getByLabelText('Price (dollars)'), '19.99')
   await user.type(screen.getByLabelText('Seats available'), '20')
+}
+
+function toLocalDateTime(dateTime: string) {
+  const date = new Date(dateTime)
+  return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
+    .toISOString()
+    .slice(0, 19)
 }
 
 describe('admin event management', () => {
@@ -222,6 +229,9 @@ describe('admin event management', () => {
       'City Convention Center',
     )
     expect(screen.getByLabelText('Price (dollars)')).toHaveValue(49.99)
+    expect(screen.getByLabelText('Date and time')).toHaveValue(
+      toLocalDateTime(event.dateTime),
+    )
     expect(screen.queryByLabelText('Seats available')).not.toBeInTheDocument()
 
     await user.clear(screen.getByLabelText('Price (dollars)'))
