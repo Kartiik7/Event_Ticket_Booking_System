@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { Prisma } from "@prisma/client";
+import type { Prisma } from "@prisma/client";
 import { prisma } from "../../src/db";
 
 export function createUser(overrides: Partial<Prisma.UserCreateInput> = {}) {
