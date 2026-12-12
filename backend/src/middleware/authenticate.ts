@@ -8,6 +8,10 @@ export type AuthUser = {
   role: "USER" | "ADMIN";
 };
 
+function unauthorizedError(): AppError {
+  return new AppError(401, "UNAUTHORIZED", "Authentication required");
+}
+
 /* eslint-disable @typescript-eslint/no-namespace */
 declare global {
   namespace Express {
@@ -25,13 +29,13 @@ export function authenticate(
 ): void {
   const authorization = request.headers.authorization;
   if (typeof authorization !== "string") {
-    next(new AppError(401, "UNAUTHORIZED", "Authentication required"));
+    next(unauthorizedError());
     return;
   }
 
   const match = /^Bearer\s+(\S+)$/i.exec(authorization);
   if (!match) {
-    next(new AppError(401, "UNAUTHORIZED", "Authentication required"));
+    next(unauthorizedError());
     return;
   }
 
@@ -39,7 +43,7 @@ export function authenticate(
   try {
     payload = jwt.verify(match[1], config.jwtSecret);
   } catch {
-    next(new AppError(401, "UNAUTHORIZED", "Authentication required"));
+    next(unauthorizedError());
     return;
   }
 
@@ -48,7 +52,7 @@ export function authenticate(
     typeof payload.sub !== "string" ||
     (payload.role !== "USER" && payload.role !== "ADMIN")
   ) {
-    next(new AppError(401, "UNAUTHORIZED", "Authentication required"));
+    next(unauthorizedError());
     return;
   }
 
