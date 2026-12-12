@@ -39,10 +39,12 @@ describe("POST /api/events/:id/book", () => {
       seatsAvailable: 10,
     });
 
+    const requestStartedAt = Date.now();
     const response = await request(createApp())
       .post(`${eventsUrl}/${event.id}/book`)
       .set("Authorization", `Bearer ${token}`)
       .send({ tickets: 3 });
+    const requestFinishedAt = Date.now();
 
     expect(response.status).toBe(201);
     expect(response.body.booking).toMatchObject({
@@ -62,6 +64,18 @@ describe("POST /api/events/:id/book", () => {
     await expect(
       prisma.event.findUnique({ where: { id: event.id } }),
     ).resolves.toMatchObject({ seatsAvailable: 7 });
+
+    const booking = await prisma.booking.findUniqueOrThrow({
+      where: { id: response.body.booking.id },
+    });
+    expect(booking.status).toBe("CONFIRMED");
+    expect(booking.bookedAt.getTime()).toBeGreaterThanOrEqual(
+      requestStartedAt - 5_000,
+    );
+    expect(booking.bookedAt.getTime()).toBeLessThanOrEqual(
+      requestFinishedAt + 5_000,
+    );
+    expect(response.body.booking.bookedAt).toBe(booking.bookedAt.toISOString());
   });
 
   it("rejects booking a sold-out event", async () => {
@@ -78,6 +92,9 @@ describe("POST /api/events/:id/book", () => {
     await expect(
       prisma.event.findUnique({ where: { id: event.id } }),
     ).resolves.toMatchObject({ seatsAvailable: 0 });
+    await expect(
+      prisma.booking.count({ where: { eventId: event.id } }),
+    ).resolves.toBe(0);
   });
 
   it("rejects more tickets than available without changing seats", async () => {
@@ -94,6 +111,9 @@ describe("POST /api/events/:id/book", () => {
     await expect(
       prisma.event.findUnique({ where: { id: event.id } }),
     ).resolves.toMatchObject({ seatsAvailable: 10 });
+    await expect(
+      prisma.booking.count({ where: { eventId: event.id } }),
+    ).resolves.toBe(0);
   });
 
   it("allows booking exactly all remaining seats", async () => {
@@ -135,6 +155,9 @@ describe("POST /api/events/:id/book", () => {
       await expect(
         prisma.event.findUnique({ where: { id: event.id } }),
       ).resolves.toMatchObject({ seatsAvailable: 10 });
+      await expect(
+        prisma.booking.count({ where: { eventId: event.id } }),
+      ).resolves.toBe(0);
     },
   );
 
@@ -152,6 +175,12 @@ describe("POST /api/events/:id/book", () => {
 
     expect(response.status).toBe(409);
     expect(response.body.error.code).toBe("EVENT_STARTED");
+    await expect(
+      prisma.event.findUnique({ where: { id: event.id } }),
+    ).resolves.toMatchObject({ seatsAvailable: 10 });
+    await expect(
+      prisma.booking.count({ where: { eventId: event.id } }),
+    ).resolves.toBe(0);
   });
 
   it("returns 404 for an unknown event", async () => {
@@ -164,6 +193,7 @@ describe("POST /api/events/:id/book", () => {
 
     expect(response.status).toBe(404);
     expect(response.body.error.code).toBe("NOT_FOUND");
+    await expect(prisma.booking.count()).resolves.toBe(0);
   });
 
   it("rejects a request without a token", async () => {
@@ -175,6 +205,12 @@ describe("POST /api/events/:id/book", () => {
 
     expect(response.status).toBe(401);
     expect(response.body.error.code).toBe("UNAUTHORIZED");
+    await expect(
+      prisma.event.findUnique({ where: { id: event.id } }),
+    ).resolves.toMatchObject({ seatsAvailable: event.seatsAvailable });
+    await expect(
+      prisma.booking.count({ where: { eventId: event.id } }),
+    ).resolves.toBe(0);
   });
 
   it("preserves the booking price snapshot when the event price changes", async () => {
