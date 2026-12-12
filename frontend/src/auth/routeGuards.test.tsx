@@ -2,7 +2,8 @@ import { render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { AdminRoute } from './AdminRoute'
-import { AuthProvider, AUTH_STORAGE_KEY } from './AuthContext'
+import { AuthProvider } from './AuthContext'
+import { AUTH_STORAGE_KEY } from './context'
 import { ProtectedRoute } from './ProtectedRoute'
 
 function renderRoutes(path: string) {
@@ -36,8 +37,6 @@ function renderRoutes(path: string) {
 
 describe('route guards', () => {
   it('redirects an anonymous visitor to /login', () => {
-    localStorage.removeItem(AUTH_STORAGE_KEY)
-
     renderRoutes('/private')
 
     expect(screen.getByText('Login page')).toBeInTheDocument()
@@ -45,7 +44,7 @@ describe('route guards', () => {
   })
 
   it('redirects a USER away from an admin route', () => {
-    localStorage.setItem(
+    window.localStorage.setItem(
       AUTH_STORAGE_KEY,
       JSON.stringify({
         token: 'user-token',

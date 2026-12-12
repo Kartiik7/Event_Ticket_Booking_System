@@ -1,8 +1,10 @@
 import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
-import { afterEach, describe, expect, it } from 'vitest'
-import { AuthProvider, AUTH_STORAGE_KEY, useAuth } from './AuthContext'
+import { describe, expect, it } from 'vitest'
+import { AuthProvider } from './AuthContext'
+import { AUTH_STORAGE_KEY } from './context'
+import { useAuth } from './useAuth'
 import { server } from '../test/server'
 
 const session = {
@@ -37,13 +39,9 @@ function renderAuthControls() {
   )
 }
 
-afterEach(() => {
-  localStorage.clear()
-})
-
 describe('AuthContext', () => {
   it('restores a session from localStorage', () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
 
     renderAuthControls()
 
@@ -51,14 +49,14 @@ describe('AuthContext', () => {
   })
 
   it('clears the session from localStorage on logout', async () => {
-    localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
+    window.localStorage.setItem(AUTH_STORAGE_KEY, JSON.stringify(session))
     const user = userEvent.setup()
 
     renderAuthControls()
     await user.click(screen.getByRole('button', { name: 'Log out' }))
 
     expect(screen.getByText('Signed out')).toBeInTheDocument()
-    expect(localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
+    expect(window.localStorage.getItem(AUTH_STORAGE_KEY)).toBeNull()
   })
 
   it('persists the session returned by login', async () => {
@@ -71,8 +69,8 @@ describe('AuthContext', () => {
     await user.click(screen.getByRole('button', { name: 'Log in' }))
 
     expect(await screen.findByText('ADMIN ada@example.com')).toBeInTheDocument()
-    expect(JSON.parse(localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null')).toEqual(
-      session,
-    )
+    expect(
+      JSON.parse(window.localStorage.getItem(AUTH_STORAGE_KEY) ?? 'null'),
+    ).toEqual(session)
   })
 })
