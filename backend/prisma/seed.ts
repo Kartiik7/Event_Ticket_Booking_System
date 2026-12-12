@@ -3,9 +3,13 @@ import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import bcrypt from "bcryptjs";
 
-const envFile = resolve(process.cwd(), "..", ".env");
-if (existsSync(envFile)) {
-  process.loadEnvFile(envFile);
+for (const envFile of [
+  resolve(process.cwd(), ".env"),
+  resolve(process.cwd(), "..", ".env"),
+]) {
+  if (existsSync(envFile)) {
+    process.loadEnvFile(envFile);
+  }
 }
 
 const { prisma } = await import("../src/db");
