@@ -37,9 +37,7 @@ function decodeTokenPayload(token: string): {
     throw new Error("JWT payload segment is missing");
   }
 
-  return JSON.parse(
-    Buffer.from(payloadSegment, "base64url").toString("utf8"),
-  );
+  return JSON.parse(Buffer.from(payloadSegment, "base64url").toString("utf8"));
 }
 
 describe("POST /api/auth/login", () => {
