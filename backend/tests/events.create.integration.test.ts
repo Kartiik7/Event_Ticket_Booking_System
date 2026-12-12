@@ -103,8 +103,19 @@ describe("POST /api/events", () => {
     expect(duplicateResponse.body.error.code).toBe("DUPLICATE_EVENT_CODE");
   });
 
+  it("rejects missing fields", async () => {
+    const token = await createToken("ADMIN");
+
+    const response = await request(createApp())
+      .post(createEventUrl)
+      .set("Authorization", `Bearer ${token}`)
+      .send({});
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe("VALIDATION_ERROR");
+  });
+
   it.each([
-    { scenario: "missing fields", body: {} },
     { scenario: "non-integer price", body: { priceCents: 2_500.5 } },
     { scenario: "negative price", body: { priceCents: -1 } },
     { scenario: "non-integer seats", body: { seatsAvailable: 1.5 } },

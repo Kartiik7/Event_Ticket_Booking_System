@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import { errorHandler } from "./middleware/errorHandler";
 import authRoutes from "./routes/auth.routes";
+import eventsRoutes from "./routes/events.routes";
 
 export function createApp(): Express {
   const app = express();
@@ -12,6 +13,7 @@ export function createApp(): Express {
   });
 
   app.use("/api/auth", authRoutes);
+  app.use("/api/events", eventsRoutes);
   app.use(errorHandler);
 
   return app;
