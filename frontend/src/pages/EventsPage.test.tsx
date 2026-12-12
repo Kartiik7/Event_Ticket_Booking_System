@@ -70,9 +70,9 @@ describe('events dashboard', () => {
       await screen.findByRole('heading', { name: 'Summer Concert' }),
     ).toBeInTheDocument()
     expect(screen.getByText('concert')).toBeInTheDocument()
-    expect(screen.getByText('Riverside Park')).toBeInTheDocument()
-    expect(screen.getByText('Jun 18, 2027, 7:00 PM')).toBeInTheDocument()
-    expect(screen.getByText('$25.00')).toBeInTheDocument()
+    expect(screen.getAllByText('Riverside Park')).toHaveLength(2)
+    expect(screen.getAllByText('Jun 18, 2027, 7:00 PM')).toHaveLength(2)
+    expect(screen.getAllByText('$25.00')).toHaveLength(2)
     expect(screen.getByText('4 seats left')).toBeInTheDocument()
     expect(screen.getByText('SOLD OUT')).toBeInTheDocument()
   })
