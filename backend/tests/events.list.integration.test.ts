@@ -52,11 +52,9 @@ describe("GET /api/events", () => {
       .set("Authorization", `Bearer ${token}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.events.map((event: { id: string }) => event.id)).toEqual([
-      soldOutEvent.id,
-      middleEvent.id,
-      laterEvent.id,
-    ]);
+    expect(
+      response.body.events.map((event: { id: string }) => event.id),
+    ).toEqual([soldOutEvent.id, middleEvent.id, laterEvent.id]);
     expect(
       response.body.events.find(
         (event: { id: string }) => event.id === soldOutEvent.id,

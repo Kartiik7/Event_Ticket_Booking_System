@@ -6,10 +6,7 @@ import {
   createEventSchema,
   type CreateEventInput,
 } from "../schemas/events.schema";
-import {
-  createEvent,
-  listUpcomingEvents,
-} from "../services/events.service";
+import { createEvent, listUpcomingEvents } from "../services/events.service";
 
 const eventsRoutes = Router();
 
