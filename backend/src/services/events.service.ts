@@ -7,6 +7,14 @@ import type {
   UpdateEventInput,
 } from "../schemas/events.schema";
 
+function duplicateEventCodeError(): AppError {
+  return new AppError(
+    409,
+    "DUPLICATE_EVENT_CODE",
+    "Event code is already in use",
+  );
+}
+
 export async function listUpcomingEvents() {
   return prisma.event.findMany({
     where: { dateTime: { gt: new Date() } },
@@ -60,11 +68,7 @@ export async function createEvent(input: CreateEventInput) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      throw new AppError(
-        409,
-        "DUPLICATE_EVENT_CODE",
-        "Event code is already in use",
-      );
+      throw duplicateEventCodeError();
     }
 
     throw error;
@@ -89,11 +93,7 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
       error instanceof Prisma.PrismaClientKnownRequestError &&
       error.code === "P2002"
     ) {
-      throw new AppError(
-        409,
-        "DUPLICATE_EVENT_CODE",
-        "Event code is already in use",
-      );
+      throw duplicateEventCodeError();
     }
 
     throw error;
