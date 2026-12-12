@@ -6,7 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog'
 import type { BookingListItem } from '../types/booking'
 
 interface BookingsResult {
-  version: number
+  refreshVersion: number
   bookings: BookingListItem[]
   errorMessage: string
 }
@@ -14,7 +14,7 @@ interface BookingsResult {
 export function MyBookingsPage() {
   const { token, logout } = useAuth()
   const [bookingsResult, setBookingsResult] = useState<BookingsResult>({
-    version: -1,
+    refreshVersion: -1,
     bookings: [],
     errorMessage: '',
   })
@@ -41,7 +41,7 @@ export function MyBookingsPage() {
     })
       .then((result) =>
         setBookingsResult({
-          version: refreshVersion,
+          refreshVersion,
           bookings: result.bookings,
           errorMessage: '',
         }),
@@ -49,7 +49,7 @@ export function MyBookingsPage() {
       .catch((error: unknown) => {
         if (controller.signal.aborted) return
         setBookingsResult({
-          version: refreshVersion,
+          refreshVersion,
           bookings: [],
           errorMessage:
             error instanceof Error ? error.message : 'Unable to load bookings.',
@@ -59,7 +59,12 @@ export function MyBookingsPage() {
     return () => controller.abort()
   }, [refreshVersion, request])
 
-  const hasCurrentResult = bookingsResult.version === refreshVersion
+  const hasCurrentResult =
+    bookingsResult.refreshVersion === refreshVersion
+
+  function refreshBookings() {
+    setRefreshVersion((version) => version + 1)
+  }
 
   async function confirmCancellation() {
     if (!bookingToCancel) return
@@ -72,7 +77,7 @@ export function MyBookingsPage() {
         { method: 'POST' },
       )
       setBookingToCancel(null)
-      setRefreshVersion((version) => version + 1)
+      refreshBookings()
     } catch (error) {
       setCancelError(
         error instanceof Error ? error.message : 'Unable to cancel booking.',
@@ -110,7 +115,7 @@ export function MyBookingsPage() {
           </p>
           <button
             className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-            onClick={() => setRefreshVersion((version) => version + 1)}
+            onClick={refreshBookings}
             type="button"
           >
             Retry
