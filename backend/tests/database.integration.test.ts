@@ -35,9 +35,9 @@ describe("database constraints", () => {
   });
 
   it("rejects a negative seatsAvailable value", async () => {
-    await expect(createEvent({ seatsAvailable: -1 })).rejects.toMatchObject({
-      code: "P2004",
-    });
+    await expect(createEvent({ seatsAvailable: -1 })).rejects.toThrow(
+      "events_seatsAvailable_check",
+    );
   });
 
   it("rejects a booking with a non-existent user", async () => {
