@@ -3,6 +3,13 @@ import { prisma } from "../db";
 import { AppError } from "../errors";
 import type { CreateEventInput } from "../schemas/events.schema";
 
+export async function listUpcomingEvents() {
+  return prisma.event.findMany({
+    where: { dateTime: { gt: new Date() } },
+    orderBy: { dateTime: "asc" },
+  });
+}
+
 export async function createEvent(input: CreateEventInput) {
   try {
     return await prisma.event.create({ data: input });

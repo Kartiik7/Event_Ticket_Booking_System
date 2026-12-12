@@ -6,9 +6,18 @@ import {
   createEventSchema,
   type CreateEventInput,
 } from "../schemas/events.schema";
-import { createEvent } from "../services/events.service";
+import {
+  createEvent,
+  listUpcomingEvents,
+} from "../services/events.service";
 
 const eventsRoutes = Router();
+
+eventsRoutes.get("/", authenticate, async (_request, response) => {
+  const events = await listUpcomingEvents();
+
+  response.status(200).json({ events });
+});
 
 eventsRoutes.post(
   "/",
