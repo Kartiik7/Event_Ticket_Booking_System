@@ -167,7 +167,13 @@ export function EventsPage() {
           className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3"
         >
           {requestResult.events.map((event) => (
-            <EventCard event={event} key={event.id} />
+            <EventCard
+              event={event}
+              key={event.id}
+              onBookingSuccess={() =>
+                setRetryCount((count) => count + 1)
+              }
+            />
           ))}
         </section>
       )}
