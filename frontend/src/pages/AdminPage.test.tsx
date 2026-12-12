@@ -230,7 +230,7 @@ describe('admin event management', () => {
     )
     expect(screen.getByLabelText('Price (dollars)')).toHaveValue(49.99)
     expect(screen.getByLabelText('Date and time')).toHaveValue(
-      toLocalDateTime(event.dateTime),
+      `${toLocalDateTime(event.dateTime)}.000`,
     )
     expect(screen.queryByLabelText('Seats available')).not.toBeInTheDocument()
 

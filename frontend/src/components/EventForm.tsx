@@ -36,7 +36,7 @@ function toLocalDateTime(dateTime: string): string {
   const date = new Date(dateTime)
   return new Date(date.getTime() - date.getTimezoneOffset() * 60000)
     .toISOString()
-    .slice(0, 16)
+    .slice(0, 19)
 }
 
 export function EventForm({
@@ -185,6 +185,7 @@ export function EventForm({
               }
               type="datetime-local"
               value={values.dateTime}
+              step="1"
             />
             {renderError('dateTime')}
           </label>
