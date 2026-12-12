@@ -28,6 +28,7 @@ afterAll(async () => {
     process.env.ADMIN_PASSWORD = originalAdminPassword;
   }
 
+  await resetDb();
   await prisma.$disconnect();
 });
 
