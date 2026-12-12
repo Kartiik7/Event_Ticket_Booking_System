@@ -70,3 +70,21 @@ export async function createBooking(
     });
   });
 }
+
+export async function listUserBookings(userId: string) {
+  return prisma.booking.findMany({
+    where: { userId },
+    orderBy: { bookedAt: "desc" },
+    include: {
+      event: {
+        select: {
+          id: true,
+          code: true,
+          name: true,
+          venue: true,
+          dateTime: true,
+        },
+      },
+    },
+  });
+}
