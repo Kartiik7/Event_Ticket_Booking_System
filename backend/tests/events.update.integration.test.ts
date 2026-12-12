@@ -76,6 +76,20 @@ describe("PUT /api/events/:id", () => {
     expect(response.body.error.code).toBe("NOT_FOUND");
   });
 
+  it("rejects a request without a token and leaves the event unchanged", async () => {
+    const event = await createEvent();
+
+    const response = await request(createApp())
+      .put(`${eventsUrl}/${event.id}`)
+      .send({ name: "Unauthorized update" });
+
+    expect(response.status).toBe(401);
+    expect(response.body.error.code).toBe("UNAUTHORIZED");
+    await expect(
+      prisma.event.findUnique({ where: { id: event.id } }),
+    ).resolves.toEqual(event);
+  });
+
   it("rejects changing the code to another event's code", async () => {
     const token = await createToken("ADMIN");
     const event = await createEvent();
