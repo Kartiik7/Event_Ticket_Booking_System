@@ -8,19 +8,30 @@ export async function createBooking(
   input: CreateBookingInput,
 ) {
   return prisma.$transaction(async (transaction) => {
-    const event = await transaction.event.findUnique({
-      where: { id: eventId },
+    const now = new Date();
+    const seatUpdate = await transaction.event.updateMany({
+      where: {
+        id: eventId,
+        seatsAvailable: { gte: input.tickets },
+        dateTime: { gt: now },
+      },
+      data: { seatsAvailable: { decrement: input.tickets } },
     });
 
-    if (!event) {
-      throw new AppError(404, "NOT_FOUND", "Event not found");
-    }
+    if (seatUpdate.count === 0) {
+      const event = await transaction.event.findUnique({
+        where: { id: eventId },
+        select: { dateTime: true },
+      });
 
-    if (event.dateTime <= new Date()) {
-      throw new AppError(409, "EVENT_STARTED", "Event has already started");
-    }
+      if (!event) {
+        throw new AppError(404, "NOT_FOUND", "Event not found");
+      }
 
-    if (input.tickets > event.seatsAvailable) {
+      if (event.dateTime <= now) {
+        throw new AppError(409, "EVENT_STARTED", "Event has already started");
+      }
+
       throw new AppError(
         409,
         "INSUFFICIENT_SEATS",
@@ -28,10 +39,14 @@ export async function createBooking(
       );
     }
 
-    await transaction.event.update({
+    const event = await transaction.event.findUnique({
       where: { id: eventId },
-      data: { seatsAvailable: event.seatsAvailable - input.tickets },
+      select: { priceCents: true },
     });
+
+    if (!event) {
+      throw new AppError(404, "NOT_FOUND", "Event not found");
+    }
 
     return transaction.booking.create({
       data: {
