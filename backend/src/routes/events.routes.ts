@@ -11,6 +11,7 @@ import {
 } from "../schemas/events.schema";
 import {
   createEvent,
+  deleteEvent,
   listUpcomingEvents,
   searchEvents,
   updateEvent,
@@ -36,6 +37,17 @@ eventsRoutes.get("/", authenticate, async (_request, response) => {
 
   response.status(200).json({ events });
 });
+
+eventsRoutes.delete(
+  "/:id",
+  authenticate,
+  requireAdmin,
+  async (request, response) => {
+    await deleteEvent(request.params.id);
+
+    response.status(204).send();
+  },
+);
 
 eventsRoutes.put(
   "/:id",

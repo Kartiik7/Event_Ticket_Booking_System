@@ -15,6 +15,14 @@ function duplicateEventCodeError(): AppError {
   );
 }
 
+function eventHasBookingsError(): AppError {
+  return new AppError(
+    409,
+    "EVENT_HAS_BOOKINGS",
+    "Event has one or more bookings",
+  );
+}
+
 export async function listUpcomingEvents() {
   return prisma.event.findMany({
     where: { dateTime: { gt: new Date() } },
@@ -94,6 +102,37 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
       error.code === "P2002"
     ) {
       throw duplicateEventCodeError();
+    }
+
+    throw error;
+  }
+}
+
+export async function deleteEvent(id: string): Promise<void> {
+  const event = await prisma.event.findUnique({
+    where: { id },
+    select: { id: true },
+  });
+  if (!event) {
+    throw new AppError(404, "NOT_FOUND", "Event not found");
+  }
+
+  const booking = await prisma.booking.findFirst({
+    where: { eventId: id },
+    select: { id: true },
+  });
+  if (booking) {
+    throw eventHasBookingsError();
+  }
+
+  try {
+    await prisma.event.delete({ where: { id } });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2003"
+    ) {
+      throw eventHasBookingsError();
     }
 
     throw error;
