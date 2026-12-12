@@ -1,7 +1,9 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
 import request from "supertest";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { createApp } from "../src/app";
+import { config } from "../src/config";
 import { prisma } from "../src/db";
 import { resetDb } from "./helpers/db";
 import { createUser } from "./helpers/factories";
@@ -26,18 +28,29 @@ async function createLoginUser(email: string) {
   });
 }
 
-function decodeTokenPayload(token: string): {
+function verifyTokenPayload(token: string): {
   sub: string;
   role: string;
   iat: number;
   exp: number;
 } {
-  const payloadSegment = token.split(".")[1];
-  if (!payloadSegment) {
-    throw new Error("JWT payload segment is missing");
+  const payload = jwt.verify(token, config.jwtSecret);
+  if (
+    typeof payload === "string" ||
+    typeof payload.sub !== "string" ||
+    typeof payload.role !== "string" ||
+    typeof payload.iat !== "number" ||
+    typeof payload.exp !== "number"
+  ) {
+    throw new Error("JWT payload is missing required claims");
   }
 
-  return JSON.parse(Buffer.from(payloadSegment, "base64url").toString("utf8"));
+  return {
+    sub: payload.sub,
+    role: payload.role,
+    iat: payload.iat,
+    exp: payload.exp,
+  };
 }
 
 describe("POST /api/auth/login", () => {
@@ -57,7 +70,7 @@ describe("POST /api/auth/login", () => {
     });
     expect(response.body.user).not.toHaveProperty("passwordHash");
 
-    const payload = decodeTokenPayload(response.body.token);
+    const payload = verifyTokenPayload(response.body.token);
     expect(payload).toMatchObject({ sub: user.id, role: user.role });
     expect(payload.exp - payload.iat).toBe(24 * 60 * 60);
   });
