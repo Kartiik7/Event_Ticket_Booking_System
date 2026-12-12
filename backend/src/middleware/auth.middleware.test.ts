@@ -24,7 +24,10 @@ function createResponse() {
   };
 }
 
-function tokenFor(payload: { sub: string; role: string }, secret = config.jwtSecret) {
+function tokenFor(
+  payload: { sub: string; role: string },
+  secret = config.jwtSecret,
+) {
   return jwt.sign(payload, secret);
 }
 
@@ -70,11 +73,9 @@ describe("authenticate", () => {
   });
 
   it("rejects an expired token", () => {
-    const token = jwt.sign(
-      { sub: "user-id", role: "USER" },
-      config.jwtSecret,
-      { expiresIn: -1 },
-    );
+    const token = jwt.sign({ sub: "user-id", role: "USER" }, config.jwtSecret, {
+      expiresIn: -1,
+    });
     const request = createRequest(`Bearer ${token}`);
     const { middlewareResponse } = createResponse();
     const next = vi.fn();
