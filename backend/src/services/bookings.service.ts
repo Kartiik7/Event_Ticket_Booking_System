@@ -120,9 +120,51 @@ export async function cancelBooking(userId: string, bookingId: string) {
       );
     }
 
-    const cancelledBooking = await transaction.booking.update({
-      where: { id: bookingId },
+    const cancellation = await transaction.booking.updateMany({
+      where: {
+        id: bookingId,
+        userId,
+        status: "CONFIRMED",
+      },
       data: { status: "CANCELLED" },
+    });
+
+    if (cancellation.count === 0) {
+      const currentBooking = await transaction.booking.findUnique({
+        where: { id: bookingId },
+        include: { event: true },
+      });
+
+      if (!currentBooking) {
+        throw new AppError(404, "NOT_FOUND", "Booking not found");
+      }
+
+      if (currentBooking.userId !== userId) {
+        throw new AppError(
+          403,
+          "NOT_BOOKING_OWNER",
+          "You can only cancel your own booking",
+        );
+      }
+
+      if (currentBooking.event.dateTime <= new Date()) {
+        throw new AppError(409, "EVENT_STARTED", "Event has already started");
+      }
+
+      throw new AppError(
+        409,
+        "ALREADY_CANCELLED",
+        "Booking is already cancelled",
+      );
+    }
+
+    await transaction.event.update({
+      where: { id: booking.eventId },
+      data: { seatsAvailable: { increment: booking.tickets } },
+    });
+
+    return transaction.booking.findUniqueOrThrow({
+      where: { id: bookingId },
       include: {
         event: {
           select: {
@@ -135,12 +177,5 @@ export async function cancelBooking(userId: string, bookingId: string) {
         },
       },
     });
-
-    await transaction.event.update({
-      where: { id: booking.eventId },
-      data: { seatsAvailable: { increment: booking.tickets } },
-    });
-
-    return cancelledBooking;
   });
 }
