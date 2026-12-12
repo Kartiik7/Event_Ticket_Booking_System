@@ -79,7 +79,7 @@ describe('event booking', () => {
       }),
     )
     const dialog = screen.getByRole('dialog', {
-      name: 'Book tickets for Summer Concert',
+      name: 'Book Summer Concert',
     })
 
     const increaseButton = screen.getByRole('button', {
