@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { AppError } from "../errors";
 import type {
+  AddSeatsInput,
   CreateEventInput,
   SearchEventsInput,
   UpdateEventInput,
@@ -106,6 +107,24 @@ export async function updateEvent(id: string, input: UpdateEventInput) {
       error.code === "P2002"
     ) {
       throw duplicateEventCodeError();
+    }
+
+    throw error;
+  }
+}
+
+export async function addEventSeats(id: string, input: AddSeatsInput) {
+  try {
+    return await prisma.event.update({
+      where: { id },
+      data: { seatsAvailable: { increment: input.seats } },
+    });
+  } catch (error) {
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2025"
+    ) {
+      throw eventNotFoundError();
     }
 
     throw error;

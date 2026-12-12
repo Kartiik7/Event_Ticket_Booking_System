@@ -3,13 +3,16 @@ import { authenticate } from "../middleware/authenticate";
 import { requireAdmin } from "../middleware/requireAdmin";
 import { createValidationError, validate } from "../middleware/validate";
 import {
+  addSeatsSchema,
   createEventSchema,
+  type AddSeatsInput,
   type CreateEventInput,
   searchEventsSchema,
   type UpdateEventInput,
   updateEventSchema,
 } from "../schemas/events.schema";
 import {
+  addEventSeats,
   createEvent,
   deleteEvent,
   listUpcomingEvents,
@@ -37,6 +40,21 @@ eventsRoutes.get("/", authenticate, async (_request, response) => {
 
   response.status(200).json({ events });
 });
+
+eventsRoutes.post(
+  "/:id/add-seats",
+  authenticate,
+  requireAdmin,
+  validate(addSeatsSchema),
+  async (
+    request: Request<{ id: string }, unknown, AddSeatsInput>,
+    response,
+  ) => {
+    const event = await addEventSeats(request.params.id, request.body);
+
+    response.status(200).json({ event });
+  },
+);
 
 eventsRoutes.delete(
   "/:id",
