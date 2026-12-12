@@ -5,11 +5,7 @@ import { createApp } from "../src/app";
 import { config } from "../src/config";
 import { prisma } from "../src/db";
 import { resetDb } from "./helpers/db";
-import {
-  createBooking,
-  createEvent,
-  createUser,
-} from "./helpers/factories";
+import { createBooking, createEvent, createUser } from "./helpers/factories";
 
 const bookingsUrl = "/api/bookings/me";
 
@@ -72,8 +68,9 @@ describe("GET /api/bookings/me", () => {
       .set("Authorization", `Bearer ${owner.token}`);
 
     expect(response.status).toBe(200);
-    expect(response.body.bookings.map((booking: { id: string }) => booking.id))
-      .toEqual([cancelledBooking.id, olderBooking.id]);
+    expect(
+      response.body.bookings.map((booking: { id: string }) => booking.id),
+    ).toEqual([cancelledBooking.id, olderBooking.id]);
     expect(response.body.bookings[0]).toMatchObject({
       userId: owner.user.id,
       status: "CANCELLED",
