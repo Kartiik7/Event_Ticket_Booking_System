@@ -50,9 +50,7 @@ async function expectEventIds(
 
   expect(response.status).toBe(200);
   expect(
-    response.body.events
-      .map((event: { id: string }) => event.id)
-      .sort(),
+    response.body.events.map((event: { id: string }) => event.id).sort(),
   ).toEqual([...expectedIds].sort());
 }
 
@@ -84,7 +82,9 @@ describe("GET /api/events/search", () => {
     });
     await createEvent({ dateTime: futureDate(-1) });
 
-    await expectEventIds({ from: dateParam(futureDate(0)) }, [matchingEvent.id]);
+    await expectEventIds({ from: dateParam(futureDate(0)) }, [
+      matchingEvent.id,
+    ]);
   });
 
   it("filters events through the requested date", async () => {
@@ -101,10 +101,10 @@ describe("GET /api/events/search", () => {
     const higherPriceEvent = await createEvent({ priceCents: 4_000 });
     await createEvent({ priceCents: 2_000 });
 
-    await expectEventIds(
-      { minPrice: "3000" },
-      [minimumPriceEvent.id, higherPriceEvent.id],
-    );
+    await expectEventIds({ minPrice: "3000" }, [
+      minimumPriceEvent.id,
+      higherPriceEvent.id,
+    ]);
   });
 
   it("filters events at or below the maximum price", async () => {
@@ -112,10 +112,10 @@ describe("GET /api/events/search", () => {
     const maximumPriceEvent = await createEvent({ priceCents: 3_000 });
     await createEvent({ priceCents: 4_000 });
 
-    await expectEventIds(
-      { maxPrice: "3000" },
-      [lowerPriceEvent.id, maximumPriceEvent.id],
-    );
+    await expectEventIds({ maxPrice: "3000" }, [
+      lowerPriceEvent.id,
+      maximumPriceEvent.id,
+    ]);
   });
 
   it("applies combined filters together", async () => {

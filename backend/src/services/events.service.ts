@@ -42,12 +42,8 @@ export async function searchEvents(input: SearchEventsInput) {
       ...(input.minPrice !== undefined || input.maxPrice !== undefined
         ? {
             priceCents: {
-              ...(input.minPrice !== undefined
-                ? { gte: input.minPrice }
-                : {}),
-              ...(input.maxPrice !== undefined
-                ? { lte: input.maxPrice }
-                : {}),
+              ...(input.minPrice !== undefined ? { gte: input.minPrice } : {}),
+              ...(input.maxPrice !== undefined ? { lte: input.maxPrice } : {}),
             },
           }
         : {}),

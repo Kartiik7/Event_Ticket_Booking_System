@@ -1,8 +1,7 @@
 import { Router, type Request } from "express";
-import { AppError } from "../errors";
 import { authenticate } from "../middleware/authenticate";
 import { requireAdmin } from "../middleware/requireAdmin";
-import { validate } from "../middleware/validate";
+import { createValidationError, validate } from "../middleware/validate";
 import {
   createEventSchema,
   type CreateEventInput,
@@ -20,13 +19,7 @@ eventsRoutes.get("/search", authenticate, async (request, response, next) => {
   const result = searchEventsSchema.safeParse(request.query);
 
   if (!result.success) {
-    const details = result.error.issues.map(({ path, message }) => ({
-      path,
-      message,
-    }));
-    next(
-      new AppError(400, "VALIDATION_ERROR", "Request validation failed", details),
-    );
+    next(createValidationError(result.error));
     return;
   }
 
