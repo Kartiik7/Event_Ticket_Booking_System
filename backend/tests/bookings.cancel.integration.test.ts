@@ -55,6 +55,40 @@ describe("POST /api/bookings/:id/cancel", () => {
     ).resolves.toMatchObject({ seatsAvailable: 10 });
   });
 
+  it("only allows one concurrent cancellation to restore seats", async () => {
+    const { user, token } = await createUserToken();
+    const event = await createEvent({ seatsAvailable: 7 });
+    const booking = await createBooking({
+      userId: user.id,
+      eventId: event.id,
+      tickets: 3,
+    });
+
+    const responses = await Promise.all(
+      Array.from({ length: 10 }, () =>
+        request(createApp())
+          .post(`${bookingsUrl}/${booking.id}/cancel`)
+          .set("Authorization", `Bearer ${token}`),
+      ),
+    );
+
+    const successfulCancellations = responses.filter(
+      (response) => response.status === 200,
+    );
+    const alreadyCancelledResponses = responses.filter(
+      (response) =>
+        response.status === 409 &&
+        response.body.error.code === "ALREADY_CANCELLED",
+    );
+
+    expect(successfulCancellations).toHaveLength(1);
+    expect(alreadyCancelledResponses).toHaveLength(9);
+    expect(responses).toHaveLength(10);
+    await expect(
+      prisma.event.findUnique({ where: { id: event.id } }),
+    ).resolves.toMatchObject({ seatsAvailable: 10 });
+  });
+
   it("rejects cancellation by another user", async () => {
     const owner = await createUserToken();
     const anotherUser = await createUserToken();
