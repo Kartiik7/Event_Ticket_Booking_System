@@ -1,12 +1,57 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../db";
 import { AppError } from "../errors";
-import type { CreateEventInput } from "../schemas/events.schema";
+import type {
+  CreateEventInput,
+  SearchEventsInput,
+} from "../schemas/events.schema";
 
 export async function listUpcomingEvents() {
   return prisma.event.findMany({
     where: { dateTime: { gt: new Date() } },
     orderBy: { dateTime: "asc" },
+  });
+}
+
+export async function searchEvents(input: SearchEventsInput) {
+  const toExclusive = input.to
+    ? new Date(`${input.to}T00:00:00.000Z`)
+    : undefined;
+  if (toExclusive) {
+    toExclusive.setUTCDate(toExclusive.getUTCDate() + 1);
+  }
+
+  return prisma.event.findMany({
+    where: {
+      dateTime: {
+        gt: new Date(),
+        ...(input.from !== undefined
+          ? { gte: new Date(`${input.from}T00:00:00.000Z`) }
+          : {}),
+        ...(toExclusive !== undefined ? { lt: toExclusive } : {}),
+      },
+      ...(input.name !== undefined
+        ? { name: { contains: input.name, mode: "insensitive" } }
+        : {}),
+      ...(input.venue !== undefined
+        ? { venue: { contains: input.venue, mode: "insensitive" } }
+        : {}),
+      ...(input.category !== undefined
+        ? { category: { equals: input.category, mode: "insensitive" } }
+        : {}),
+      ...(input.minPrice !== undefined || input.maxPrice !== undefined
+        ? {
+            priceCents: {
+              ...(input.minPrice !== undefined
+                ? { gte: input.minPrice }
+                : {}),
+              ...(input.maxPrice !== undefined
+                ? { lte: input.maxPrice }
+                : {}),
+            },
+          }
+        : {}),
+    },
   });
 }
 

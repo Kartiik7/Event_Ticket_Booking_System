@@ -20,3 +20,31 @@ export const createEventSchema = z.object({
 });
 
 export type CreateEventInput = z.infer<typeof createEventSchema>;
+
+export const searchEventsSchema = z
+  .object({
+    name: z.string().optional(),
+    venue: z.string().optional(),
+    category: z.string().optional(),
+    from: z.iso.date().optional(),
+    to: z.iso.date().optional(),
+    minPrice: z.coerce.number().int().nonnegative().optional(),
+    maxPrice: z.coerce.number().int().nonnegative().optional(),
+  })
+  .refine(
+    ({ minPrice, maxPrice }) =>
+      minPrice === undefined || maxPrice === undefined || minPrice <= maxPrice,
+    {
+      message: "Minimum price must not exceed maximum price",
+      path: ["minPrice"],
+    },
+  )
+  .refine(
+    ({ from, to }) => from === undefined || to === undefined || from <= to,
+    {
+      message: "From date must not be after to date",
+      path: ["from"],
+    },
+  );
+
+export type SearchEventsInput = z.infer<typeof searchEventsSchema>;

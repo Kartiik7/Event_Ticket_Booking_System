@@ -127,7 +127,7 @@ describe("GET /api/events/search", () => {
       priceCents: 2_000,
     });
     await createEvent({
-      name: "Rock Night",
+      name: "Rock Show",
       venue: "Main Arena",
       category: "MUSIC",
       dateTime: futureDate(0),
