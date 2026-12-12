@@ -27,11 +27,11 @@ export function EventsPage() {
   })
   const [requestResult, setRequestResult] = useState<{
     path: string
-    retryCount: number
+    refreshVersion: number
     events: EventListItem[]
     errorMessage: string
-  }>({ path: '', retryCount: -1, events: [], errorMessage: '' })
-  const [retryCount, setRetryCount] = useState(0)
+  }>({ path: '', refreshVersion: -1, events: [], errorMessage: '' })
+  const [refreshVersion, setRefreshVersion] = useState(0)
 
   const request = useMemo(
     () =>
@@ -76,7 +76,8 @@ export function EventsPage() {
   const query = params.toString()
   const requestPath = query ? `/api/events/search?${query}` : '/api/events'
   const hasCurrentResult =
-    requestResult.path === requestPath && requestResult.retryCount === retryCount
+    requestResult.path === requestPath &&
+    requestResult.refreshVersion === refreshVersion
 
   useEffect(() => {
     const controller = new AbortController()
@@ -87,7 +88,7 @@ export function EventsPage() {
       .then((result) =>
         setRequestResult({
           path: requestPath,
-          retryCount,
+          refreshVersion,
           events: result.events,
           errorMessage: '',
         }),
@@ -96,7 +97,7 @@ export function EventsPage() {
         if (controller.signal.aborted) return
         setRequestResult({
           path: requestPath,
-          retryCount,
+          refreshVersion,
           events: [],
           errorMessage:
             error instanceof Error ? error.message : 'Unable to load events.',
@@ -104,7 +105,7 @@ export function EventsPage() {
       })
 
     return () => controller.abort()
-  }, [request, requestPath, retryCount])
+  }, [request, requestPath, refreshVersion])
 
   function handleFilterChange(
     field: keyof EventFiltersState,
@@ -116,6 +117,10 @@ export function EventsPage() {
   function clearFilters() {
     setFilters({ ...emptyFilters })
     setDebouncedText({ name: '', venue: '' })
+  }
+
+  function refreshEvents() {
+    setRefreshVersion((version) => version + 1)
   }
 
   const hasActiveFilters = Object.values(filters).some(
@@ -151,7 +156,7 @@ export function EventsPage() {
           </p>
           <button
             className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
-            onClick={() => setRetryCount((count) => count + 1)}
+            onClick={refreshEvents}
             type="button"
           >
             Retry
@@ -170,9 +175,7 @@ export function EventsPage() {
             <EventCard
               event={event}
               key={event.id}
-              onBookingSuccess={() =>
-                setRetryCount((count) => count + 1)
-              }
+              onBookingSuccess={refreshEvents}
             />
           ))}
         </section>
