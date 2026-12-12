@@ -22,6 +22,12 @@ export function Navbar() {
         <div className="flex items-center gap-3 text-sm">
           {user ? (
             <>
+              <Link
+                className="rounded-lg px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50"
+                to="/bookings"
+              >
+                My bookings
+              </Link>
               <span className="hidden text-slate-600 sm:inline">{user.name}</span>
               <button
                 className="rounded-lg border border-slate-300 px-3 py-2 font-semibold text-slate-700 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
