@@ -16,6 +16,10 @@ export function createApp(): Express {
     response.status(200).json({ status: "ok" });
   });
 
+  app.get("/health", (_request, response) => {
+    response.status(200).json({ status: "ok" });
+  });
+
   app.use("/api/auth", authRoutes);
   app.use("/api/bookings", bookingsRoutes);
   app.use("/api/events", eventsRoutes);
