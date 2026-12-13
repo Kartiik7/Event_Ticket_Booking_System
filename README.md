@@ -156,6 +156,91 @@ The JSON API is served under `/api`. It supports registration and login, event l
 
 ## Test Report
 
-[TODO: Add the verified test and coverage output.]
+Results recorded on 2026-12-13 with Vitest. Backend integration tests use a
+dedicated PostgreSQL test database.
 
-**My AI Usage placeholder:** Write this section yourself after completing the setup verification.
+| Suite | Test files | Tests | Passed | Failed | Statements | Branches | Functions | Lines |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Backend | 16 | 110 | 110 | 0 | 85.83% | 78.46% | 96.07% | 85.77% |
+| Frontend | 10 | 47 | 47 | 0 | 89.97% | 83.02% | 94.30% | 91.20% |
+
+Coverage was measured with Vitest's V8 provider. To reproduce, start the
+PostgreSQL test service, configure `TEST_DATABASE_URL` in the repository-root
+`.env`, then run:
+
+```powershell
+Set-Location backend
+npm test -- --coverage
+
+Set-Location ..\frontend
+npm test -- --coverage
+```
+
+The suites cover authentication and authorization, event creation and search,
+seat validation, booking and cancellation rules, database constraints,
+concurrent booking/cancellation, and the corresponding frontend flows.
+
+## My AI Usage
+
+I used AI tools for requirements analysis, planning, implementation, test
+authoring, debugging, and review. I made the final decisions and verified
+behavior with the test suites and application screenshots.
+
+### Tools and roles
+
+| Tool | How I used it |
+| --- | --- |
+| Claude (Anthropic) | Primarily for analyzing the assessment, exploring stack and architecture options, defining business-rule decisions, planning TDD phases, and drafting prompts for coding work. |
+| OpenAI GPT (Luna 6) | For code and test assistance across the backend and frontend. |
+| GitHub Copilot (Fusion) | For code and test assistance, including implementation and inline suggestions. |
+
+The repository history does not reliably assign each file or test to GPT
+versus Copilot, so I describe their coding contributions together rather than
+claiming a per-feature split. Claude also appears in some commit trailers; the
+session exports should be used to confirm the exact contribution of each tool.
+
+### Workflow and decisions
+
+I worked in small phases and used a test-first Red-Green-Refactor workflow.
+The history shows test commits before implementation commits for areas such as
+authentication, event operations, and bookings. I chose the final stack and
+documented interpretations of ambiguous requirements, including integer-cent
+prices, admin seeding, immutable seat counts during event updates, and
+preventing deletion when bookings exist.
+
+For concurrency, the history shows a parallel-booking test followed by a fix
+using a conditional database seat update. It also shows a race test and a
+follow-up cancellation fix. I do not claim an observed Red failure unless the
+corresponding test-run output is preserved.
+
+### Where AI fell short
+
+Local setup needed more verification than the initial suggestions provided.
+The development command initially did not load `backend/.env`; after that was
+addressed, a local PostgreSQL server on port 5432 conflicted with the Compose
+database. Later, a coverage run without the repository-root
+`TEST_DATABASE_URL` stopped before running tests and produced an empty JUnit
+report. Checking the actual environment and test output exposed these issues;
+the Compose development database now uses port 5434, and the test database
+remains on port 5433.
+
+### Transparency and remaining artifacts
+
+Some commits include Copilot or Claude co-author trailers, but several
+AI-assisted commits do not, including the initial README/`.gitignore` commit
+(`ce96855`), the `prompts/.gitkeep` commit (`1b474e2`), and multiple event and
+booking test/implementation commits. The commit-trailer requirement is
+therefore not fully met. The supplied Copilot Fusion prompt text is archived
+verbatim in `prompts/copilot-fusion-prompts.md`, and the Claude planning prompt
+is archived verbatim in `prompts/claude-planning-prompt.md`. These are prompt
+texts, not complete conversation exports; the assessment asks for the complete,
+unedited history of every session, and those exports still need to be added to
+`prompts/`.
+
+### Reflection
+
+AI made boilerplate, test scaffolding, and exploring design options faster.
+The phase-by-phase workflow kept the changes reviewable, while the environment
+and reporting issues reinforced that AI output and test reports need to be
+verified against the actual project setup. Next time, I would configure the
+test database and save each session export as work progresses.
