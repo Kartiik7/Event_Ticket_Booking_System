@@ -31,7 +31,9 @@ export function createApiClient({ getToken, onUnauthorized }: ApiClientOptions) 
       headers.set('Authorization', `Bearer ${token}`)
     }
 
-    const response = await fetch(new URL(path, window.location.origin), {
+    const apiOrigin =
+      import.meta.env.VITE_API_BASE_URL || window.location.origin
+    const response = await fetch(new URL(path, apiOrigin), {
       ...init,
       headers,
     })

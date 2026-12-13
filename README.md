@@ -94,6 +94,40 @@ npm test
 npm run lint
 ```
 
+## Production build and deployment
+
+For separate frontend and backend hosts, configure `FRONTEND_ORIGIN` in the
+backend environment to the exact frontend origin (scheme and host, with an
+optional port and no path). Set `VITE_API_BASE_URL` in the frontend build
+environment to the backend origin. This Vite variable is included in the
+browser bundle, so it must not contain secrets. Copy
+`frontend/.env.example` to `frontend/.env` when building locally.
+
+Build and run the backend from `backend/`:
+
+```powershell
+npm ci
+npm run build
+npm start
+```
+
+The backend build emits compiled JavaScript; Prisma Client is generated during
+dependency installation. Set `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_ORIGIN`,
+and `PORT` in the deployment environment; apply migrations and seed the admin
+as part of deployment setup. The host must install development dependencies
+during the build stage.
+
+Build the frontend from `frontend/` and publish the generated `dist/` directory
+to a static hosting service:
+
+```powershell
+npm ci
+npm run build
+```
+
+When the frontend and backend share one origin, leave `VITE_API_BASE_URL` empty
+and route `/api` to the backend at the hosting layer.
+
 ## API summary
 
 The JSON API is served under `/api`. It supports registration and login, event listing and search, admin event management, booking and cancellation, and a health check. See the [API reference](docs/api.md) for routes, request fields, access rules, and error responses.

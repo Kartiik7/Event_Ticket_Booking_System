@@ -1,6 +1,7 @@
 import express, { type Express } from "express";
 import { AppError } from "./errors";
 import { errorHandler } from "./middleware/errorHandler";
+import { createFrontendCorsMiddleware } from "./middleware/frontendCors";
 import authRoutes from "./routes/auth.routes";
 import bookingsRoutes from "./routes/bookings.routes";
 import eventsRoutes from "./routes/events.routes";
@@ -8,6 +9,7 @@ import eventsRoutes from "./routes/events.routes";
 export function createApp(): Express {
   const app = express();
 
+  app.use(createFrontendCorsMiddleware(process.env.FRONTEND_ORIGIN));
   app.use(express.json());
 
   app.get("/api/health", (_request, response) => {
