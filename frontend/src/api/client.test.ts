@@ -1,9 +1,31 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { http, HttpResponse } from 'msw'
 import { ApiError, createApiClient } from './client'
 import { server } from '../test/server'
 
+afterEach(() => {
+  vi.unstubAllEnvs()
+})
+
 describe('API client', () => {
+  it('uses the configured backend origin', async () => {
+    vi.stubEnv('VITE_API_BASE_URL', 'https://api.example.test')
+    let requestUrl: string | null = null
+    server.use(
+      http.get('https://api.example.test/api/private', ({ request }) => {
+        requestUrl = request.url
+        return HttpResponse.json({ ok: true })
+      }),
+    )
+    const request = createApiClient({
+      getToken: () => null,
+      onUnauthorized: vi.fn(),
+    })
+
+    await expect(request('/api/private')).resolves.toEqual({ ok: true })
+    expect(requestUrl).toBe('https://api.example.test/api/private')
+  })
+
   it('sends the current token in the Authorization header', async () => {
     let authorization: string | null = null
     server.use(
