@@ -162,7 +162,7 @@ dedicated PostgreSQL test database.
 | Suite | Test files | Tests | Passed | Failed | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Backend | 16 | 110 | 110 | 0 | 85.83% | 78.46% | 96.07% | 85.77% |
-| Frontend | 10 | 47 | 47 | 0 | 89.97% | 83.02% | 94.30% | 91.20% |
+| Frontend | 10 | 47 | 47 | 0 | 89.74% | 83.33% | 94.30% | 91.20% |
 
 Coverage was measured with Vitest's V8 provider. To reproduce, start the
 PostgreSQL test service, configure `TEST_DATABASE_URL` in the repository-root
