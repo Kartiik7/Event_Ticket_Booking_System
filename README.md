@@ -195,8 +195,8 @@ dedicated PostgreSQL test database.
 
 | Suite | Test files | Tests | Passed | Failed | Statements | Branches | Functions | Lines |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Backend | 16 | 110 | 110 | 0 | 85.83% | 78.46% | 96.07% | 85.77% |
-| Frontend | 10 | 47 | 47 | 0 | 89.74% | 83.33% | 94.30% | 91.20% |
+| Backend | 17 | 113 | 113 | 0 | 88.62% | 82.35% | 96.22% | 88.58% |
+| Frontend | 10 | 48 | 48 | 0 | 89.76% | 83.43% | 94.30% | 91.22% |
 
 Coverage was measured with Vitest's V8 provider. To reproduce, start the
 PostgreSQL test service, configure `TEST_DATABASE_URL` in the repository-root
@@ -212,7 +212,8 @@ npm test -- --coverage
 
 The suites cover authentication and authorization, event creation and search,
 seat validation, booking and cancellation rules, database constraints,
-concurrent booking/cancellation, and the corresponding frontend flows.
+concurrent booking/cancellation, CORS preflights, and the corresponding
+frontend flows.
 
 ## My AI Usage
 
