@@ -11,6 +11,13 @@ describe("GET /api/health", () => {
     expect(response.status).toBe(200);
     expect(response.body).toEqual({ status: "ok" });
   });
+
+  it("returns the health status from the root-level path", async () => {
+    const response = await request(createApp()).get("/health");
+
+    expect(response.status).toBe(200);
+    expect(response.body).toEqual({ status: "ok" });
+  });
 });
 
 describe("application error handling", () => {
