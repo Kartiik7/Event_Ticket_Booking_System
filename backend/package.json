@@ -3,10 +3,10 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "node --env-file-if-exists=.env --import tsx --watch src/server.ts",
     "test": "vitest run --config ./vitest.config.ts",
     "lint": "eslint . && prettier --check .",
-    "seed": "tsx prisma/seed.ts"
+    "seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts"
   },
   "dependencies": {
     "@prisma/client": "6.12.0",
