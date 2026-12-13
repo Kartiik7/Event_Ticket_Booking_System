@@ -142,6 +142,11 @@ The JSON API is served under `/api`. It supports registration and login, event l
 - **Money:** prices and booking totals are stored and exchanged as integer cents.
 - **Pagination:** list endpoints do not currently paginate results.
 
+## Future improvements (not implemented)
+
+- Show the booking date and time in My Bookings using the existing `bookedAt` field.
+- Support partial cancellation, such as cancelling 3 of 10 tickets, while showing the remaining ticket count and its estimated value. Payments and refunds are not currently supported.
+
 ## Screenshots
 
 ### User flow
