@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="110" failures="0" errors="0" time="4.0111985">
+    <testsuite name="tests/auth.login.integration.test.ts" timestamp="2026-12-13T04:40:25.972Z" hostname="Kartik" tests="6" failures="0" errors="0" skipped="0" time="0.6853142">
+        <testcase classname="tests/auth.login.integration.test.ts" name="POST /api/auth/login &gt; returns a signed token with the user subject and role" time="0.2502479">
+        </testcase>
+        <testcase classname="tests/auth.login.integration.test.ts" name="POST /api/auth/login &gt; returns identical invalid-credentials errors for wrong password and unknown email" time="0.2211853">
+        </testcase>
+        <testcase classname="tests/auth.login.integration.test.ts" name="POST /api/auth/login &gt; rejects a request with &apos;missing email&apos;" time="0.0146714">
+        </testcase>
+        <testcase classname="tests/auth.login.integration.test.ts" name="POST /api/auth/login &gt; rejects a request with &apos;missing password&apos;" time="0.0124564">
+        </testcase>
+        <testcase classname="tests/auth.login.integration.test.ts" name="POST /api/auth/login &gt; rejects a request with &apos;invalid email&apos;" time="0.0108907">
+        </testcase>
+        <testcase classname="tests/auth.login.integration.test.ts" name="POST /api/auth/login &gt; allows case-insensitive email login" time="0.1721509">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/auth.register.integration.test.ts" timestamp="2026-12-13T04:40:25.976Z" hostname="Kartik" tests="6" failures="0" errors="0" skipped="0" time="0.5375712">
+        <testcase classname="tests/auth.register.integration.test.ts" name="POST /api/auth/register &gt; returns a user without the password hash and stores a hashed password" time="0.2041114">
+        </testcase>
+        <testcase classname="tests/auth.register.integration.test.ts" name="POST /api/auth/register &gt; rejects a duplicate email with different casing" time="0.204711">
+        </testcase>
+        <testcase classname="tests/auth.register.integration.test.ts" name="POST /api/auth/register &gt; rejects &apos;invalid email&apos;" time="0.0121625">
+        </testcase>
+        <testcase classname="tests/auth.register.integration.test.ts" name="POST /api/auth/register &gt; rejects &apos;password shorter than eight characters&apos;" time="0.0097873">
+        </testcase>
+        <testcase classname="tests/auth.register.integration.test.ts" name="POST /api/auth/register &gt; rejects &apos;missing name&apos;" time="0.0081087">
+        </testcase>
+        <testcase classname="tests/auth.register.integration.test.ts" name="POST /api/auth/register &gt; creates a USER when the request body specifies ADMIN" time="0.0948814">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/bookings.cancel.integration.test.ts" timestamp="2026-12-13T04:40:25.981Z" hostname="Kartik" tests="8" failures="0" errors="0" skipped="0" time="0.3375372">
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; allows the owner to cancel and restores the booked seats" time="0.098189">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; only allows one concurrent cancellation to restore seats" time="0.083418">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; rejects cancellation by another user" time="0.0415991">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; does not allow an admin to cancel another user&apos;s booking" time="0.0323676">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; returns 404 for an unknown booking" time="0.0156774">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; rejects cancellation after the event has started" time="0.0268261">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; rejects an already-cancelled booking without crediting seats twice" time="0.0219673">
+        </testcase>
+        <testcase classname="tests/bookings.cancel.integration.test.ts" name="POST /api/bookings/:id/cancel &gt; rejects a request without a token" time="0.0144867">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/bookings.concurrency.integration.test.ts" timestamp="2026-12-13T04:40:25.983Z" hostname="Kartik" tests="1" failures="0" errors="0" skipped="0" time="0.1979359">
+        <testcase classname="tests/bookings.concurrency.integration.test.ts" name="concurrent ticket bookings &gt; limits successful bookings to the seats available" time="0.1913303">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/bookings.create.integration.test.ts" timestamp="2026-12-13T04:40:25.984Z" hostname="Kartik" tests="14" failures="0" errors="0" skipped="0" time="0.3541884">
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; creates a booking and decrements event seats" time="0.1115875">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects booking a sold-out event" time="0.028461">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects more tickets than available without changing seats" time="0.0187231">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; allows booking exactly all remaining seats" time="0.0222833">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a &apos;zero&apos; ticket count without changing seats" time="0.01657">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a &apos;negative&apos; ticket count without changing seats" time="0.0163474">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a &apos;fractional&apos; ticket count without changing seats" time="0.01713">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a &apos;string&apos; ticket count without changing seats" time="0.0154271">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a &apos;null&apos; ticket count without changing seats" time="0.015804">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a &apos;missing&apos; ticket count without changing seats" time="0.0152854">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects booking an event that has already started" time="0.0187254">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; returns 404 for an unknown event" time="0.0164365">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; rejects a request without a token" time="0.0150519">
+        </testcase>
+        <testcase classname="tests/bookings.create.integration.test.ts" name="POST /api/events/:id/book &gt; preserves the booking price snapshot when the event price changes" time="0.0236444">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/bookings.mine.integration.test.ts" timestamp="2026-12-13T04:40:25.985Z" hostname="Kartik" tests="3" failures="0" errors="0" skipped="0" time="0.1081289">
+        <testcase classname="tests/bookings.mine.integration.test.ts" name="GET /api/bookings/me &gt; returns only the caller&apos;s bookings newest first, including cancelled ones" time="0.0872823">
+        </testcase>
+        <testcase classname="tests/bookings.mine.integration.test.ts" name="GET /api/bookings/me &gt; returns an empty list when the caller has no bookings" time="0.0113496">
+        </testcase>
+        <testcase classname="tests/bookings.mine.integration.test.ts" name="GET /api/bookings/me &gt; rejects a request without a token" time="0.0068564">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/database.integration.test.ts" timestamp="2026-12-13T04:40:25.986Z" hostname="Kartik" tests="7" failures="0" errors="0" skipped="0" time="0.1196785">
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; creates and persists a user and event" time="0.0515393">
+        </testcase>
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; rejects a duplicate event code" time="0.013151">
+        </testcase>
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; rejects a negative seatsAvailable value" time="0.0129487">
+        </testcase>
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; rejects a booking with tickets = 0" time="0.0104124">
+        </testcase>
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; rejects a booking with tickets = -1" time="0.0093921">
+        </testcase>
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; rejects a booking with a non-existent user" time="0.0104989">
+        </testcase>
+        <testcase classname="tests/database.integration.test.ts" name="database constraints &gt; rejects a booking with a non-existent event" time="0.00899">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/events.add-seats.integration.test.ts" timestamp="2026-12-13T04:40:25.987Z" hostname="Kartik" tests="9" failures="0" errors="0" skipped="0" time="0.252008">
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; adds seats to the existing event count" time="0.1321">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a &apos;zero&apos; seat count" time="0.0191366">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a &apos;negative&apos; seat count" time="0.0171486">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a &apos;fractional&apos; seat count" time="0.0124819">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a &apos;string&apos; seat count" time="0.0116349">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a &apos;missing&apos; seat count" time="0.0114437">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a USER token" time="0.0139261">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; rejects a request without a token" time="0.0108695">
+        </testcase>
+        <testcase classname="tests/events.add-seats.integration.test.ts" name="POST /api/events/:id/add-seats &gt; returns 404 for an unknown event" time="0.0204633">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/events.create.integration.test.ts" timestamp="2026-12-13T04:40:25.988Z" hostname="Kartik" tests="11" failures="0" errors="0" skipped="0" time="0.1925832">
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; creates an event for an admin and normalizes its code" time="0.0786485">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects a request without a token" time="0.0084438">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects a USER token" time="0.0092756">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects a duplicate code after trimming and uppercasing" time="0.020308">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects missing fields" time="0.0103086">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects &apos;non-integer price&apos;" time="0.0092765">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects &apos;negative price&apos;" time="0.0132823">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects &apos;non-integer seats&apos;" time="0.0112122">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects &apos;negative seats&apos;" time="0.0091709">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects &apos;invalid date&apos;" time="0.0102384">
+        </testcase>
+        <testcase classname="tests/events.create.integration.test.ts" name="POST /api/events &gt; rejects &apos;date in the past&apos;" time="0.0095729">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/events.delete.integration.test.ts" timestamp="2026-12-13T04:40:25.989Z" hostname="Kartik" tests="5" failures="0" errors="0" skipped="0" time="0.1412661">
+        <testcase classname="tests/events.delete.integration.test.ts" name="DELETE /api/events/:id &gt; allows an admin to delete an event" time="0.0838409">
+        </testcase>
+        <testcase classname="tests/events.delete.integration.test.ts" name="DELETE /api/events/:id &gt; returns 404 for an unknown event" time="0.0140835">
+        </testcase>
+        <testcase classname="tests/events.delete.integration.test.ts" name="DELETE /api/events/:id &gt; rejects deletion when a booking exists and keeps the event" time="0.0204992">
+        </testcase>
+        <testcase classname="tests/events.delete.integration.test.ts" name="DELETE /api/events/:id &gt; rejects a USER token" time="0.0111002">
+        </testcase>
+        <testcase classname="tests/events.delete.integration.test.ts" name="DELETE /api/events/:id &gt; rejects a request without a token" time="0.0086164">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/events.list.integration.test.ts" timestamp="2026-12-13T04:40:25.990Z" hostname="Kartik" tests="3" failures="0" errors="0" skipped="0" time="0.1136156">
+        <testcase classname="tests/events.list.integration.test.ts" name="GET /api/events &gt; returns upcoming events in ascending order, including sold-out events" time="0.0903476">
+        </testcase>
+        <testcase classname="tests/events.list.integration.test.ts" name="GET /api/events &gt; rejects a request without a token" time="0.0096932">
+        </testcase>
+        <testcase classname="tests/events.list.integration.test.ts" name="GET /api/events &gt; returns an empty list when there are no events" time="0.0106219">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/events.search.integration.test.ts" timestamp="2026-12-13T04:40:25.990Z" hostname="Kartik" tests="14" failures="0" errors="0" skipped="0" time="0.2882681">
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; matches event names case-insensitively and resolves the search path" time="0.0852341">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; matches venues by case-insensitive substring" time="0.0198444">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; matches categories by case-insensitive exact value" time="0.0176306">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; filters events from the requested date" time="0.015386">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; filters events through the requested date" time="0.014636">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; filters events at or above the minimum price" time="0.0218183">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; filters events at or below the maximum price" time="0.0185596">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; applies combined filters together" time="0.0180683">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; returns an empty list when no event matches" time="0.0147899">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; rejects a minimum price greater than the maximum" time="0.0126614">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; rejects an invalid date" time="0.0103346">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; rejects a from date after the to date" time="0.0102066">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; rejects a request without a token" time="0.0088561">
+        </testcase>
+        <testcase classname="tests/events.search.integration.test.ts" name="GET /api/events/search &gt; never returns past events" time="0.0162136">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/events.update.integration.test.ts" timestamp="2026-12-13T04:40:25.992Z" hostname="Kartik" tests="12" failures="0" errors="0" skipped="0" time="0.2921924">
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; allows an admin to update event fields" time="0.1143054">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; returns 404 for an unknown event" time="0.0208707">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects a request without a token and leaves the event unchanged" time="0.0127598">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects changing the code to another event&apos;s code" time="0.0184101">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; allows resubmitting the event&apos;s own code" time="0.0164176">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects seatsAvailable in the update body" time="0.0137939">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects a USER token" time="0.0135277">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects &apos;a negative price&apos;" time="0.017648">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects &apos;a non-integer price&apos;" time="0.0159605">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects &apos;an invalid date&apos;" time="0.0160128">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects &apos;a date in the past&apos;" time="0.0129695">
+        </testcase>
+        <testcase classname="tests/events.update.integration.test.ts" name="PUT /api/events/:id &gt; rejects &apos;an empty code&apos;" time="0.015936">
+        </testcase>
+    </testsuite>
+    <testsuite name="tests/seed.integration.test.ts" timestamp="2026-12-13T04:40:25.993Z" hostname="Kartik" tests="1" failures="0" errors="0" skipped="0" time="0.3408089">
+        <testcase classname="tests/seed.integration.test.ts" name="admin seed &gt; creates only one admin when run repeatedly" time="0.3120524">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/app.test.ts" timestamp="2026-12-13T04:40:25.993Z" hostname="Kartik" tests="3" failures="0" errors="0" skipped="0" time="0.0388292">
+        <testcase classname="src/app.test.ts" name="GET /api/health &gt; returns the health status" time="0.0275476">
+        </testcase>
+        <testcase classname="src/app.test.ts" name="application error handling &gt; returns the JSON error envelope for unknown routes" time="0.0043076">
+        </testcase>
+        <testcase classname="src/app.test.ts" name="application error handling &gt; does not expose unexpected error details" time="0.0056605">
+        </testcase>
+    </testsuite>
+    <testsuite name="src/middleware/auth.middleware.test.ts" timestamp="2026-12-13T04:40:25.994Z" hostname="Kartik" tests="7" failures="0" errors="0" skipped="0" time="0.0112727">
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="authenticate &gt; rejects a request without an authorization header" time="0.0040267">
+        </testcase>
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="authenticate &gt; rejects a malformed authorization header" time="0.000447">
+        </testcase>
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="authenticate &gt; rejects a token with an invalid signature" time="0.0030043">
+        </testcase>
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="authenticate &gt; rejects an expired token" time="0.0012152">
+        </testcase>
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="authenticate &gt; sets req.user and calls next for a valid token" time="0.0006668">
+        </testcase>
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="requireAdmin &gt; rejects a USER" time="0.0002345">
+        </testcase>
+        <testcase classname="src/middleware/auth.middleware.test.ts" name="requireAdmin &gt; calls next for an ADMIN" time="0.0001557">
+        </testcase>
+    </testsuite>
+</testsuites>
